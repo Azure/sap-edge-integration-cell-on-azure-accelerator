@@ -126,7 +126,7 @@ variable "redis_name" {
 }
 
 variable "redis_sku_name" {
-  description = "Azure Managed Redis SKU (for example Balanced_B5). Choose a SKU that supports high availability and non-clustered mode in the target region."
+  description = "Azure Managed Redis SKU (for example Balanced_B5). Choose a SKU that supports high availability and Enterprise clustering in the target region."
   type        = string
   default     = "Balanced_B5"
 }

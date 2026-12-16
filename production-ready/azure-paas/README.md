@@ -11,7 +11,7 @@ Scope of this document:
 Out of scope:
 
 - AKS cluster design and provisioning (covered in other files)
-- SAP BTP entitlement and ELM wizard details
+- SAP BTP entitlement and the full Edge Lifecycle Management (ELM) deployment walkthrough
 
 ## Why This Delta Exists
 
@@ -32,7 +32,7 @@ For SAP EIC, PostgreSQL and Redis are key shared services. Running them with pro
 | PostgreSQL connectivity | Public allowed in PoC | Private endpoint only, public network disabled |
 | PostgreSQL durability | Basic defaults | PITR backups, longer retention, tested restore runbook |
 | PostgreSQL security | Basic auth | TLS enforced, strong admin secret rotation, optional Entra auth |
-| Redis tier | SAP EIC built-in data store for test and demo | Azure Managed Redis SKU sized for the workload, with a persistence strategy |
+| Redis tier | SAP EIC built-in data store for test and demo | Azure Managed Redis with Enterprise clustering, sized for the workload |
 | Redis connectivity | Internal to the EIC cluster | Private endpoint only, public network disabled |
 | Redis resilience | Built-in data store is not highly available | High availability, with zone redundancy where supported |
 | Ops and monitoring | Ad-hoc checks | Alerting, log retention, capacity and failover drills |
@@ -56,15 +56,21 @@ Use the following target state for production.
 	- Automatic backups with retention aligned to business RPO
 	- Point-in-time restore validation in non-production on a schedule
 
-### Redis (Azure Managed Redis)
+### Azure Managed Redis
+
+Follow [SAP Note 3247839](https://me.sap.com/notes/3247839) for production SAP EIC deployments:
+
+1. **Azure Managed Redis:** Use the Enterprise clustering policy (`EnterpriseCluster`) recommended by SAP. Terraform sets this policy and enables access-key authentication.
+2. **SAP EIC solution deployment:** Set **Redis Mode** to **Standalone** in the ELM wizard. Azure handles sharding behind a single endpoint. Use the Terraform outputs `redis_hostname` and `redis_ssl_port` for the TLS connection and `redis_primary_access_key` as the password. SAP EIC supports only access keys for Azure Managed Redis, not Microsoft Entra ID tokens.
+
+Additional Azure production settings:
 
 - SKU: choose at least a production-capable tier with SLA support
 - Capacity: sized for peak throughput and failover headroom
 - Network: Private endpoint only, public access disabled
 - Security:
 	- TLS enforced
-	- Access keys in Azure Key Vault and rotated
-	- Use ACL/users if selected SKU supports it
+	- Store access keys in Azure Key Vault and rotate them.
 - Resilience:
 	- Replication enabled according to selected tier
 	- Zone-aware or multi-zone option where available
@@ -137,6 +143,12 @@ az resource show \
 	--resource-type Microsoft.Cache/redisEnterprise \
 	--api-version 2025-07-01 \
 	--query "properties.publicNetworkAccess"
+
+# From this Terraform module, verify the deployed Redis database uses EnterpriseCluster, Enabled access keys, and Encrypted client connections.
+az resource show \
+	--ids "$(terraform output -raw redis_id)/databases/default" \
+	--api-version 2025-07-01 \
+	--query "{clusteringPolicy:properties.clusteringPolicy, accessKeysAuthentication:properties.accessKeysAuthentication, clientProtocol:properties.clientProtocol}"
 
 # Inspect private endpoint connections for PostgreSQL
 az network private-endpoint-connection list \

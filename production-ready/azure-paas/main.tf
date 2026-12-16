@@ -106,7 +106,7 @@ resource "azurerm_managed_redis" "eic" {
   default_database {
     access_keys_authentication_enabled = true
     client_protocol                    = "Encrypted"
-    clustering_policy                  = "NoCluster"
+    clustering_policy                  = "EnterpriseCluster"
     eviction_policy                    = "AllKeysLRU"
   }
 }
