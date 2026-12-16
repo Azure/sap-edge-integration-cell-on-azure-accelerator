@@ -16,9 +16,9 @@ Use this section to jump directly to what you need.
 | Plan operations, monitoring, and troubleshooting | [Knowledge Base: Runbooks](../../knowledge-base/README.md#runbooks--troubleshooting-runbooks) |
 | Continue with SAP-side setup after AKS | [SAP documentation and ELM handover](#sap-documentation-and-elm-handover) |
 
-## Current Status
+## Deployment Scope and Responsibilities
 
-- Maturity: production-ready AKS assets are a scaffold and not a complete turnkey deployment yet.
+- Deployment scope: The AKS assets provide a production-ready foundation for SAP Edge Integration Cell. The SAP application deployment itself is not included in the automated deployment.
 - Scope of this page: provide architecture direction, references, and topic routing.
 - If you need immediate execution: start from [quickstart/aks](../../quickstart/aks/README.md) and then harden toward baseline patterns.
 
