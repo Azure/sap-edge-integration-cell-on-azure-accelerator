@@ -1,4 +1,4 @@
-# SAP Edge Integration Cell on Azure - Production PaaS Delta (PostgreSQL and Redis)
+# SAP Edge Integration Cell on Azure - Production PaaS Delta (PostgreSQL and Azure Managed Redis)
 
 This page defines the Azure PaaS components that should be added for a production SAP Edge Integration Cell (EIC) setup.
 
@@ -32,9 +32,9 @@ For SAP EIC, PostgreSQL and Redis are key shared services. Running them with pro
 | PostgreSQL connectivity | Public allowed in PoC | Private endpoint only, public network disabled |
 | PostgreSQL durability | Basic defaults | PITR backups, longer retention, tested restore runbook |
 | PostgreSQL security | Basic auth | TLS enforced, strong admin secret rotation, optional Entra auth |
-| Redis tier | Basic cache setup | Standard or Premium/Enterprise with SLA and persistence strategy |
-| Redis connectivity | Open/simple networking | Private endpoint only, public network disabled |
-| Redis resilience | Single node acceptable in PoC | Replication and zone-aware topology (SKU permitting) |
+| Redis tier | SAP EIC built-in data store for test and demo | Azure Managed Redis SKU sized for the workload, with a persistence strategy |
+| Redis connectivity | Internal to the EIC cluster | Private endpoint only, public network disabled |
+| Redis resilience | Built-in data store is not highly available | High availability, with zone redundancy where supported |
 | Ops and monitoring | Ad-hoc checks | Alerting, log retention, capacity and failover drills |
 
 ## Reference Target State
@@ -130,11 +130,13 @@ az postgres flexible-server show \
 	--resource-group <resource_group> \
 	--query "network.publicNetworkAccess"
 
-# Redis: verify public network access is disabled
-az redis show \
+# Azure Managed Redis: verify public network access is Disabled
+az resource show \
 	--name <redis_name> \
 	--resource-group <resource_group> \
-	--query "publicNetworkAccess"
+	--resource-type Microsoft.Cache/redisEnterprise \
+	--api-version 2025-07-01 \
+	--query "properties.publicNetworkAccess"
 
 # Inspect private endpoint connections for PostgreSQL
 az network private-endpoint-connection list \
@@ -142,11 +144,11 @@ az network private-endpoint-connection list \
 	--resource-group <resource_group> \
 	--type "Microsoft.DBforPostgreSQL/flexibleServers"
 
-# Inspect private endpoint connections for Redis
+# Inspect private endpoint connections for Azure Managed Redis
 az network private-endpoint-connection list \
 	--name <redis_name> \
 	--resource-group <resource_group> \
-	--type "Microsoft.Cache/Redis"
+	--type "Microsoft.Cache/redisEnterprise"
 ```
 
 ## Recommended Rollout Sequence
@@ -165,7 +167,7 @@ Record these decisions per environment (dev, test, prod):
 |---|---|
 | PostgreSQL tier and size | GP, 4 vCores, zone-redundant |
 | PostgreSQL backup retention | 14 days |
-| Redis tier and capacity | Premium, 6 GB, replication enabled |
+| Redis SKU and resilience | `Balanced_B5`, high availability enabled |
 | Private DNS design | Central private DNS, linked VNets |
 | Key rotation cadence | Every 90 days |
 | Recovery test cadence | Quarterly |
@@ -177,3 +179,5 @@ Record these decisions per environment (dev, test, prod):
 - [Knowledge Base: Prerequisites and sizing](../../knowledge-base/prerequisites.md)
 - [Knowledge Base: Operations runbook](../../knowledge-base/runbooks/operations.md)
 - [Production-ready AKS guidance](../aks/README.md)
+- [Azure Managed Redis private connectivity](https://learn.microsoft.com/en-us/azure/redis/private-link)
+- [Azure Managed Redis clustering policies](https://learn.microsoft.com/en-us/azure/redis/choose-clustering-policy)

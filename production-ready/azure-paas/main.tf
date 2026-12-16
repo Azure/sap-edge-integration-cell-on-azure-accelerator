@@ -1,6 +1,7 @@
 locals {
   postgres_private_dns_zone_name = "privatelink.postgres.database.azure.com"
-  redis_private_dns_zone_name    = "privatelink.redis.cache.windows.net"
+  redis_private_dns_zone_name    = "privatelink.redis.azure.net"
+  redis_database                 = azurerm_managed_redis.eic.default_database[0]
 
   postgres_private_dns_zone_id = var.create_private_dns_zones ? azurerm_private_dns_zone.postgres[0].id : var.existing_postgres_private_dns_zone_id
   redis_private_dns_zone_id    = var.create_private_dns_zones ? azurerm_private_dns_zone.redis[0].id : var.existing_redis_private_dns_zone_id
@@ -93,25 +94,21 @@ resource "azurerm_postgresql_flexible_server_database" "eic" {
   charset   = "UTF8"
 }
 
-resource "azurerm_redis_cache" "eic" {
-  name                          = var.redis_name
-  location                      = azurerm_resource_group.paas.location
-  resource_group_name           = azurerm_resource_group.paas.name
-  capacity                      = var.redis_capacity
-  family                        = var.redis_family
-  sku_name                      = var.redis_sku_name
-  minimum_tls_version           = var.redis_minimum_tls_version
-  public_network_access_enabled = false
-  non_ssl_port_enabled          = false
-  zones                         = var.redis_zones
+resource "azurerm_managed_redis" "eic" {
+  name                      = var.redis_name
+  location                  = azurerm_resource_group.paas.location
+  resource_group_name       = azurerm_resource_group.paas.name
+  sku_name                  = var.redis_sku_name
+  high_availability_enabled = true
+  public_network_access     = "Disabled"
+  tags                      = var.tags
 
-  redis_configuration {
-    maxmemory_reserved = 50
-    maxmemory_delta    = 50
-    maxmemory_policy   = "allkeys-lru"
+  default_database {
+    access_keys_authentication_enabled = true
+    client_protocol                    = "Encrypted"
+    clustering_policy                  = "NoCluster"
+    eviction_policy                    = "AllKeysLRU"
   }
-
-  tags = var.tags
 }
 
 resource "azurerm_private_endpoint" "redis" {
@@ -123,9 +120,9 @@ resource "azurerm_private_endpoint" "redis" {
 
   private_service_connection {
     name                           = "psc-${var.redis_name}"
-    private_connection_resource_id = azurerm_redis_cache.eic.id
+    private_connection_resource_id = azurerm_managed_redis.eic.id
     is_manual_connection           = false
-    subresource_names              = ["redisCache"]
+    subresource_names              = ["redisEnterprise"]
   }
 
   private_dns_zone_group {
@@ -149,6 +146,6 @@ resource "azurerm_key_vault_secret" "redis_connection_string" {
   count = var.store_secrets_in_key_vault ? 1 : 0
 
   name         = "${var.redis_name}-connection-string"
-  value        = "${azurerm_redis_cache.eic.hostname}:6380,password=${azurerm_redis_cache.eic.primary_access_key},ssl=True,abortConnect=False"
+  value        = "${azurerm_managed_redis.eic.hostname}:${local.redis_database.port},password=${local.redis_database.primary_access_key},ssl=True,abortConnect=False"
   key_vault_id = var.key_vault_id
 }

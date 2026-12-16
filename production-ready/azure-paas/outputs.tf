@@ -30,23 +30,23 @@ output "postgres_admin_password" {
 }
 
 output "redis_id" {
-  description = "Resource ID of Redis cache."
-  value       = azurerm_redis_cache.eic.id
+  description = "Resource ID of the Azure Managed Redis instance."
+  value       = azurerm_managed_redis.eic.id
 }
 
 output "redis_hostname" {
-  description = "Redis hostname."
-  value       = azurerm_redis_cache.eic.hostname
+  description = "Azure Managed Redis hostname for TLS clients."
+  value       = azurerm_managed_redis.eic.hostname
 }
 
 output "redis_ssl_port" {
-  description = "Redis SSL port."
-  value       = azurerm_redis_cache.eic.ssl_port
+  description = "TLS port of the Azure Managed Redis default database."
+  value       = local.redis_database.port
 }
 
 output "redis_primary_access_key" {
-  description = "Redis primary access key."
-  value       = azurerm_redis_cache.eic.primary_access_key
+  description = "Primary access key of the Azure Managed Redis default database."
+  value       = local.redis_database.primary_access_key
   sensitive   = true
 }
 

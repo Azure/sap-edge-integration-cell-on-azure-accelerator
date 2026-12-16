@@ -33,9 +33,16 @@ variable "existing_postgres_private_dns_zone_id" {
 }
 
 variable "existing_redis_private_dns_zone_id" {
-  description = "Existing private DNS zone ID for Redis (privatelink.redis.cache.windows.net). Used when create_private_dns_zones is false."
+  description = "Existing private DNS zone ID for Azure Managed Redis (privatelink.redis.azure.net). Used when create_private_dns_zones is false."
   type        = string
   default     = null
+
+  validation {
+    condition = var.existing_redis_private_dns_zone_id == null ? true : endswith(
+      lower(var.existing_redis_private_dns_zone_id), "/privatednszones/privatelink.redis.azure.net"
+    )
+    error_message = "existing_redis_private_dns_zone_id must refer to the privatelink.redis.azure.net private DNS zone."
+  }
 }
 
 variable "postgres_server_name" {
@@ -119,43 +126,14 @@ variable "redis_name" {
 }
 
 variable "redis_sku_name" {
-  description = "Redis SKU name."
+  description = "Azure Managed Redis SKU (for example Balanced_B5). Choose a SKU that supports high availability and non-clustered mode in the target region."
   type        = string
-  default     = "Premium"
-
-  validation {
-    condition     = contains(["Basic", "Standard", "Premium"], var.redis_sku_name)
-    error_message = "redis_sku_name must be one of: Basic, Standard, Premium."
-  }
-}
-
-variable "redis_family" {
-  description = "Redis family (C for Basic/Standard, P for Premium)."
-  type        = string
-  default     = "P"
-}
-
-variable "redis_capacity" {
-  description = "Redis capacity depending on family/SKU."
-  type        = number
-  default     = 1
-}
-
-variable "redis_minimum_tls_version" {
-  description = "Minimum TLS version for Redis."
-  type        = string
-  default     = "1.2"
+  default     = "Balanced_B5"
 }
 
 variable "redis_private_endpoint_subnet_id" {
   description = "Subnet ID used for Redis private endpoint."
   type        = string
-}
-
-variable "redis_zones" {
-  description = "Availability zones for Redis where supported by region/SKU."
-  type        = list(string)
-  default     = []
 }
 
 variable "store_secrets_in_key_vault" {

@@ -1,4 +1,4 @@
-# Production example values for PostgreSQL + Redis PaaS delta.
+# Production example values for PostgreSQL + Azure Managed Redis PaaS delta.
 # Copy to terraform.tfvars and replace placeholder values.
 
 resource_group_name = "rg-eic-prod-paas"
@@ -21,7 +21,7 @@ vnet_id = "/subscriptions/<subscription-id>/resourceGroups/<network-rg>/provider
 
 # Required when create_private_dns_zones = false
 # existing_postgres_private_dns_zone_id = "/subscriptions/<subscription-id>/resourceGroups/<dns-rg>/providers/Microsoft.Network/privateDnsZones/privatelink.postgres.database.azure.com"
-# existing_redis_private_dns_zone_id    = "/subscriptions/<subscription-id>/resourceGroups/<dns-rg>/providers/Microsoft.Network/privateDnsZones/privatelink.redis.cache.windows.net"
+# existing_redis_private_dns_zone_id    = "/subscriptions/<subscription-id>/resourceGroups/<dns-rg>/providers/Microsoft.Network/privateDnsZones/privatelink.redis.azure.net"
 
 # PostgreSQL Flexible Server
 postgres_server_name                  = "pg-eic-prod-001"
@@ -41,14 +41,8 @@ postgres_delegated_subnet_id = "/subscriptions/<subscription-id>/resourceGroups/
 
 # Azure Managed Redis
 redis_name                       = "redis-eic-prod-001"
-redis_sku_name                   = "Premium"
-redis_family                     = "P"
-redis_capacity                   = 1
-redis_minimum_tls_version        = "1.2"
+redis_sku_name                   = "Balanced_B5"
 redis_private_endpoint_subnet_id = "/subscriptions/<subscription-id>/resourceGroups/<network-rg>/providers/Microsoft.Network/virtualNetworks/<vnet-name>/subnets/<private-endpoints-subnet>"
-
-# Optional: set zones only if supported for your selected region/SKU
-redis_zones = []
 
 # Optional: store generated secrets in Key Vault
 store_secrets_in_key_vault = false

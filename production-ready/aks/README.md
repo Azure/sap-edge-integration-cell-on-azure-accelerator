@@ -23,7 +23,7 @@ For a production rollout, follow these resources in order. Complete the SAP onbo
 1. [Knowledge Base: Architecture Overview](../../knowledge-base/architecture.md)
 2. [Knowledge Base: Prerequisites and sizing](../../knowledge-base/prerequisites.md)
 3. [AKS baseline deployment guide](https://github.com/Azure/aks-baseline#azure-kubernetes-service-aks-baseline-cluster)
-4. [Azure PaaS production delta (PostgreSQL and Redis)](../azure-paas/README.md)
+4. [Azure PaaS production delta (PostgreSQL and Azure Managed Redis)](../azure-paas/README.md)
 5. [SAP: Set up and manage Edge Integration Cell](https://help.sap.com/docs/integration-suite/sap-integration-suite/setting-up-and-managing-edge-integration-cell) — complete the SAP-side EIC setup once the AKS cluster and services are ready.
 6. [Knowledge Base: Operations and Day-2 runbook](../../knowledge-base/runbooks/operations.md)
 7. [Knowledge Base: Troubleshooting runbook](../../knowledge-base/runbooks/troubleshooting.md)
@@ -43,7 +43,7 @@ Use this sequence to move from design to a running EIC environment. The detailed
 
 1. **Confirm SAP and platform prerequisites.** Review [SAP's AKS preparation guide](https://help.sap.com/docs/integration-suite/sap-integration-suite/prepare-for-deployment-on-azure-kubernetes-service-aks) and this repository's [prerequisites and sizing guidance](../../knowledge-base/prerequisites.md). Confirm the AKS version is currently supported by SAP before selecting it.
 2. **Design and deploy the production AKS foundation.** Start with the upstream [AKS baseline deployment guide](https://github.com/Azure/aks-baseline#azure-kubernetes-service-aks-baseline-cluster). Follow its preparation, certificate and identity, network, cluster bootstrap, and validation steps. Its [deployment documentation](https://github.com/Azure/aks-baseline/tree/main/docs/deploy) contains the detailed procedures and implementation files. Coordinate network and workload ownership with your platform teams; the upstream guide is a learning-oriented, multi-step deployment, not a one-click installer.
-3. **Add EIC-specific platform services.** Apply the requirements in [Azure PaaS production delta](../azure-paas/README.md) for PostgreSQL and Redis, along with your organization's networking, security, backup, and monitoring controls. Provision these through your platform's IaC repository; this page describes the target state and checks, not a production Terraform module.
+3. **Add EIC-specific platform services.** Apply the requirements in [Azure PaaS production delta](../azure-paas/README.md) for PostgreSQL and Azure Managed Redis, along with your organization's networking, security, backup, and monitoring controls. Provision these through your platform's IaC repository; this page describes the target state and checks, not a production Terraform module.
 4. **Hand off to SAP for EIC onboarding.** Once the cluster and required services are ready, follow SAP's [Edge Integration Cell setup and management guide](https://help.sap.com/docs/integration-suite/sap-integration-suite/setting-up-and-managing-edge-integration-cell) for ELM and Integration Suite configuration. The AKS baseline's sample workload is for baseline validation; it is not the EIC installation.
 5. **Validate and operate the environment.** Complete the [EIC operations](../../knowledge-base/runbooks/operations.md) and [troubleshooting](../../knowledge-base/runbooks/troubleshooting.md) checks, and validate recovery and monitoring against your production requirements.
 
