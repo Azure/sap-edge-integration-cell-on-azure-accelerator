@@ -37,7 +37,7 @@ Use this checklist before provisioning infrastructure for SAP EIC on AKS:
 az aks get-versions --location <region> --output table
 ```
 
-**Current quickstart pin**: `1.30.4` (in [`quickstart/aks/main.tf`](../quickstart/aks/main.tf)) — verify this is still SAP-supported before use.
+**Current quickstart default**: `1.35` (configurable via the `kubernetes_version` variable in [`quickstart/aks/variables.tf`](../quickstart/aks/variables.tf)). At the time of writing, SAP Note 3247839 supports AKS with Kubernetes 1.32–1.35 and recommends starting new deployments on newer supported versions — verify this is still current before use.
 
 ---
 

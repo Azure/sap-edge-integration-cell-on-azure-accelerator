@@ -11,7 +11,7 @@ variable "location" {
 variable "kubernetes_version" {
   description = "The Kubernetes version for the AKS cluster. Verify latest stable version supported by SAP before deploying."
   type        = string
-  default     = "1.34"
+  default     = "1.35"
 }
 
 variable "node_count" {

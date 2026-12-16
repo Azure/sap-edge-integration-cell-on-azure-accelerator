@@ -49,7 +49,7 @@ The following table shows all parameters and a brief description for usage.
 |---|---|
 |resource_group_name|Name of the Resource Group where the AKS Cluster should be deployed to|
 |location|Location of Resources (default: `swedencentral`). Prefer less congested regions like `swedencentral` for better quota availability.|
-|kubernetes_version|Kubernetes version for the AKS cluster (default: `1.34`). Verify latest SAP-supported version before deploying.|
+|kubernetes_version|Kubernetes version for the AKS cluster (default: `1.35`). Verify latest SAP-supported version in [SAP Note 3247839](https://me.sap.com/notes/3247839) before deploying.|
 |node_count|Number of nodes in the default node pool (default: `2`)|
 |vm_size|VM size for default node pool nodes (default: `Standard_D8ds_v5`). Must meet SAP EIC minimum requirements (8 vCPU, 32 GB RAM).|
 
